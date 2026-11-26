@@ -1,0 +1,5 @@
+{"id": "asm-static-always", "kind": "assembly", "task": "hola", "paths": [], "expect_included": ["system", "agents_md", "memory_index", "skill_catalog", "turn"], "expect_excluded": ["rule:backend-python"]}
+{"id": "asm-backend-rule", "kind": "assembly", "task": "cambia config", "paths": ["backend/src/harness/config.py"], "expect_included": ["rule:backend-python", "skill:add-layer-module"], "expect_excluded": ["rule:frontend-alpine"]}
+{"id": "asm-frontend-rule", "kind": "assembly", "task": "botón", "paths": ["frontend/js/api.js"], "expect_included": ["rule:frontend-alpine"], "expect_excluded": ["rule:backend-python"]}
+{"id": "asm-security-glob", "kind": "assembly", "task": "hook", "paths": [".harness/hooks/pre_tool.py"], "expect_included": ["rule:security"]}
+{"id": "asm-forced-by-type", "kind": "assembly", "task": "dormir", "paths": [], "task_type": "dreaming", "expect_included": ["skill:run-dreaming"]}

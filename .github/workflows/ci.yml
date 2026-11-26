@@ -1,0 +1,13 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  harness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: make setup
+      - run: make lint
+      - run: make test
+      - run: make audit
+      - run: make evals   # falla si baja pass@1, hay regresión o sube el coste vs baseline

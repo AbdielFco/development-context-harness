@@ -1,0 +1,5 @@
+{"id": "route-typo", "kind": "route", "paths": ["docs/x.md"], "changed_lines": 3, "expect_lane": "fast", "expect_artifact": "none"}
+{"id": "route-logic-small", "kind": "route", "paths": ["backend/src/harness/config.py"], "changed_lines": 12, "expect_lane": "normal", "expect_artifact": "light-plan"}
+{"id": "route-medium", "kind": "route", "paths": ["backend/a.py", "backend/b.py", "backend/c.py", "backend/d.py"], "changed_lines": 90, "expect_lane": "normal", "expect_artifact": "full-spec"}
+{"id": "route-interface", "kind": "route", "paths": ["backend/src/harness/api/app.py"], "changed_lines": 10, "new_interface": true, "expect_lane": "normal", "expect_artifact": "full-spec"}
+{"id": "route-doubt", "kind": "route", "paths": [], "changed_lines": 0, "expect_lane": "normal"}

@@ -1,0 +1,44 @@
+# Única fuente de configuración del harness. Los umbrales son heurísticas
+# (docs/knowledge-base.md §16): se miden con `harness audit` y `harness evals`.
+
+[paths]
+harness_dir = ".harness"
+docs_dir = "docs"
+
+[budget]
+window_tokens = 200000
+effective_ratio = 0.5        # no pasar del 50 % de la capacidad efectiva
+always_on_max_ratio = 0.15   # núcleo + índice + tools + catálogo de skills
+compaction_trigger = 0.65    # solo modo conversacional
+agents_md_max_lines = 150
+memory_index_max_lines = 200
+max_json_tools = 15
+
+[truncation]
+max_lines = 80
+max_bytes = 8192
+head_lines = 40
+tail_lines = 20
+
+[memory]
+transcript_retention_days = 30
+max_wiki_notes = 40
+promote_min_sessions = 3
+
+[provider]
+name = "fake"                # fake | anthropic
+model = "claude-sonnet-5-5"
+max_turns = 20
+command_timeout_s = 60
+
+[evals]
+k = 3                        # repeticiones para pass^k
+max_pass_drop = 0.0          # puntos de pass@1 permitidos de caída
+max_cost_increase = 0.2      # +20 % de coste por tarea resuelta
+
+[judge]
+min_agreement = 0.8          # acuerdo mínimo con ejemplos humanos para entrar al gate
+
+[verify]
+test_cmd = "uv run --project backend pytest -q"
+lint_cmd = "uv run --project backend ruff check backend"

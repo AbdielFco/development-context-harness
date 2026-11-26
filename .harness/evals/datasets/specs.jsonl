@@ -1,0 +1,7 @@
+{"id": "spec-ok", "kind": "spec_lint", "text": "- GIVEN un repo vacío WHEN corre `harness audit` THEN sale 0 verify: `uv run harness audit` → exit 0", "expect_ok": true}
+{"id": "spec-no-verify", "kind": "spec_lint", "text": "- GIVEN x WHEN y THEN z", "expect_ok": false}
+{"id": "spec-no-expected", "kind": "spec_lint", "text": "- GIVEN x WHEN y THEN z verify: `pytest`", "expect_ok": false}
+{"id": "spec-vague", "kind": "spec_lint", "text": "- GIVEN x WHEN y THEN funciona correctamente verify: `pytest` → exit 0", "expect_ok": false}
+{"id": "spec-exists-only", "kind": "spec_lint", "text": "- GIVEN x WHEN y THEN z verify: `ls out.txt` → exit 0", "expect_ok": false}
+{"id": "spec-judge-only", "kind": "spec_lint", "text": "- GIVEN x WHEN y THEN z verify: judge", "expect_ok": false}
+{"id": "spec-empty", "kind": "spec_lint", "text": "# solo texto", "expect_ok": false}

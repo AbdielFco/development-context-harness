@@ -1,0 +1,4 @@
+{
+  "_comment": "Solo los MCP que de verdad hacen falta (auth / APIs). Máximo 15 herramientas JSON expuestas a la vez.",
+  "mcpServers": {}
+}

@@ -1,0 +1,16 @@
+# Fallback determinista (hueco 5): el ensamblador fuerza estas skills; el LLM puede pedir más.
+[[route]]
+glob = "backend/src/harness/**/*.py"
+skill = "add-layer-module"
+
+[[route]]
+glob = ".harness/evals/**"
+skill = "write-eval-case"
+
+[[route]]
+glob = ".harness/specs/**"
+skill = "write-spec"
+
+[[route]]
+task_type = "dreaming"
+skill = "run-dreaming"

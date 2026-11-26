@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+.env
+.coverage
+# runtime del harness (nunca al repo)
+.harness/memory/transcripts/*
+!.harness/memory/transcripts/.gitkeep
+.harness/memory/working/*
+!.harness/memory/working/artifacts/
+.harness/memory/working/artifacts/*
+!.harness/memory/working/artifacts/.gitkeep
+.harness/memory/proposals/*
+!.harness/memory/proposals/.gitkeep
+.harness/traces/
+.harness/hitl/
+.harness/evals/reports/*
+!.harness/evals/reports/baseline.json
+!.harness/evals/reports/.gitkeep

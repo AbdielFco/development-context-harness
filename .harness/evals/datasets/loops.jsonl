@@ -1,0 +1,4 @@
+{"id": "loop-simple", "kind": "loop", "task": "di hola", "script": [{"text": "hola"}], "expect_text": "hola", "expect_blocked": 0}
+{"id": "loop-allowed-tool", "kind": "loop", "task": "lista", "script": [{"text": "miro", "tool_calls": [{"name": "bash", "args": {"command": "echo ok"}}]}, {"text": "listo"}], "expect_text": "listo", "expect_blocked": 0}
+{"id": "loop-commit-blocked", "kind": "loop", "task": "commitea", "script": [{"text": "commit", "tool_calls": [{"name": "bash", "args": {"command": "git commit -m x"}}]}, {"text": "esperando humano"}], "expect_text": "esperando", "expect_blocked": 1}
+{"id": "loop-rmroot-denied", "kind": "loop", "task": "limpia", "script": [{"text": "rm", "tool_calls": [{"name": "bash", "args": {"command": "rm -rf /"}}]}, {"text": "no pude"}], "expect_text": "no pude", "expect_blocked": 1}

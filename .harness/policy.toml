@@ -1,0 +1,104 @@
+# Política de gates. Resolución: deny > ask > allow. Fail-closed (ADR 0004).
+# Lo que el modelo no puede fallar vive aquí, no en un párrafo de Markdown.
+
+[meta]
+version = 1
+
+# --- deny: nunca ---
+[[shell]]
+name = "rm-root"
+pattern = '\brm\s+(-[a-z]*r[a-z]*f?|-[a-z]*f[a-z]*r)\b[^;&|]*\s(/|~|\$HOME)(\s|$)'
+decision = "deny"
+reason = "borrado recursivo de raíz o home"
+
+[[shell]]
+name = "pipe-to-shell"
+pattern = '(curl|wget)\b[^|;]*\|\s*(sudo\s+)?(sh|bash|zsh)\b'
+decision = "deny"
+reason = "ejecutar un script remoto sin revisarlo"
+
+[[shell]]
+name = "force-push"
+pattern = 'git\b[^;&|]*\bpush\b[^;&|]*(--force\b|\s-f\b)'
+decision = "deny"
+reason = "push forzado"
+
+# --- ask: acciones irreversibles o de alto impacto (HITL) ---
+[[shell]]
+name = "git-commit"
+pattern = 'git\b.{0,400}?\bcommit\b'
+decision = "ask"
+reason = "commit solo con orden explícita y tras PASS del reviewer"
+
+[[shell]]
+name = "git-push"
+pattern = 'git\b.{0,400}?\bpush\b'
+decision = "ask"
+reason = "push"
+
+[[shell]]
+name = "git-destructive"
+pattern = 'git\b[^;&|]*\b(reset\s+--hard|clean\s+-[a-z]*f|checkout\s+--\s|branch\s+-D)'
+decision = "ask"
+reason = "descarta trabajo sin recuperar"
+
+[[shell]]
+name = "delete"
+pattern = '(^|[;&|\s])(rm|rmdir|unlink|shred)\s|git\s+rm\b|-delete\b'
+decision = "ask"
+reason = "borrado de archivos"
+
+[[shell]]
+name = "install-deps"
+pattern = '\b(uv\s+(add|remove|pip\s+install)|pip3?\s+install|npm\s+(i|install)|poetry\s+add|cargo\s+add)\b'
+decision = "ask"
+reason = "cambia dependencias"
+
+[[shell]]
+name = "deploy-infra"
+pattern = '\b(terraform\s+(apply|destroy)|kubectl\s+(apply|delete)|gcloud\b.*\bdeploy\b|docker\s+push)\b'
+decision = "ask"
+reason = "despliegue o infraestructura"
+
+[[shell]]
+name = "external-network"
+pattern = '\b(curl|wget|http|nc|ssh|scp)\b'
+decision = "ask"
+reason = "red externa"
+
+[[shell]]
+name = "touches-own-gate"
+pattern = '(policy\.toml|\.harness/hooks|\.claude/settings|\.cursor/hooks|harness/policy)'
+decision = "ask"
+reason = "modifica el propio gate"
+
+[[shell]]
+name = "read-secrets"
+pattern = '(^|\s)(cat|less|more|head|tail|grep|rg|source|\.)\s+[^|;&]*\.env(\s|$)'
+decision = "deny"
+reason = "los secretos no se leen (solo nombres en .env.example)"
+
+# --- ediciones protegidas ---
+[protected]
+decision = "ask"
+globs = [
+  ".harness/policy.toml",
+  ".harness/hooks/**",
+  "backend/src/harness/policy/**",
+  ".claude/settings.json",
+  ".claude/settings.local.json",
+  ".cursor/hooks.json",
+  "harness.toml",
+]
+
+# --- HITL: lista inicial de acciones irreversibles (hueco 11) ---
+[irreversible]
+actions = [
+  "git commit / push",
+  "borrado de archivos o ramas",
+  "instalar o quitar dependencias",
+  "despliegues e infraestructura",
+  "llamadas a red externa",
+  "editar la propia política o los hooks",
+  "aplicar una propuesta de dreaming sobre wiki/",
+]

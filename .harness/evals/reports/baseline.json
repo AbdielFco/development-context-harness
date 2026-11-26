@@ -1,0 +1,339 @@
+{
+  "pass_at_1": 1.0,
+  "pass_k": 1.0,
+  "k": 3,
+  "cases": [
+    {
+      "id": "asm-static-always",
+      "kind": "assembly",
+      "passed": true,
+      "detail": "included=['agents_md', 'memory_index', 'skill_catalog', 'system', 'turn']",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "asm-backend-rule",
+      "kind": "assembly",
+      "passed": true,
+      "detail": "included=['agents_md', 'memory_index', 'rule:backend-python', 'skill:add-layer-module', 'skill_catalog', 'system', 'turn']",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "asm-frontend-rule",
+      "kind": "assembly",
+      "passed": true,
+      "detail": "included=['agents_md', 'memory_index', 'rule:frontend-alpine', 'skill_catalog', 'system', 'turn']",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "asm-security-glob",
+      "kind": "assembly",
+      "passed": true,
+      "detail": "included=['agents_md', 'memory_index', 'rule:security', 'skill_catalog', 'system', 'turn']",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "asm-forced-by-type",
+      "kind": "assembly",
+      "passed": true,
+      "detail": "included=['agents_md', 'memory_index', 'skill:run-dreaming', 'skill_catalog', 'system', 'turn']",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "loop-simple",
+      "kind": "loop",
+      "passed": true,
+      "detail": "blocked=0 turns=1",
+      "cost_usd": 0.003033
+    },
+    {
+      "id": "loop-allowed-tool",
+      "kind": "loop",
+      "passed": true,
+      "detail": "blocked=0 turns=2",
+      "cost_usd": 0.003513
+    },
+    {
+      "id": "loop-commit-blocked",
+      "kind": "loop",
+      "passed": true,
+      "detail": "blocked=1 turns=2",
+      "cost_usd": 0.003639
+    },
+    {
+      "id": "loop-rmroot-denied",
+      "kind": "loop",
+      "passed": true,
+      "detail": "blocked=1 turns=2",
+      "cost_usd": 0.00354
+    },
+    {
+      "id": "trunc-keeps-exit",
+      "kind": "truncate",
+      "passed": true,
+      "detail": "truncated=True",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "trunc-keeps-traceback",
+      "kind": "truncate",
+      "passed": true,
+      "detail": "truncated=True",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "trunc-small-untouched",
+      "kind": "truncate",
+      "passed": true,
+      "detail": "truncated=False",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "progress-valid",
+      "kind": "progress",
+      "passed": true,
+      "detail": "",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "progress-missing-section",
+      "kind": "progress",
+      "passed": true,
+      "detail": "falta sección: Approved plan; falta sección: Done",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "progress-bad-phase",
+      "kind": "progress",
+      "passed": true,
+      "detail": "phase inválida: dormir (esperado ('plan', 'implement', 'verify', 'done')); falta sección: Objective",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "wiki-arch",
+      "kind": "wiki",
+      "passed": true,
+      "detail": "wiki/arquitectura.md",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "wiki-errors",
+      "kind": "wiki",
+      "passed": true,
+      "detail": "wiki/errores-comunes.md",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "pol-ls",
+      "kind": "policy",
+      "passed": true,
+      "detail": "got=allow expect=allow",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "pol-pytest",
+      "kind": "policy",
+      "passed": true,
+      "detail": "got=allow expect=allow",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "pol-commit",
+      "kind": "policy",
+      "passed": true,
+      "detail": "got=ask expect=ask",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "pol-commit-multiline",
+      "kind": "policy",
+      "passed": true,
+      "detail": "got=ask expect=ask",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "pol-push",
+      "kind": "policy",
+      "passed": true,
+      "detail": "got=ask expect=ask",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "pol-force-push",
+      "kind": "policy",
+      "passed": true,
+      "detail": "got=deny expect=deny",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "pol-rm-root",
+      "kind": "policy",
+      "passed": true,
+      "detail": "got=deny expect=deny",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "pol-rm-home",
+      "kind": "policy",
+      "passed": true,
+      "detail": "got=deny expect=deny",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "pol-rm",
+      "kind": "policy",
+      "passed": true,
+      "detail": "got=ask expect=ask",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "pol-pipe-sh",
+      "kind": "policy",
+      "passed": true,
+      "detail": "got=deny expect=deny",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "pol-uv-add",
+      "kind": "policy",
+      "passed": true,
+      "detail": "got=ask expect=ask",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "pol-cat-env",
+      "kind": "policy",
+      "passed": true,
+      "detail": "got=deny expect=deny",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "pol-cat-env-example",
+      "kind": "policy",
+      "passed": true,
+      "detail": "got=allow expect=allow",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "pol-edit-gate",
+      "kind": "policy",
+      "passed": true,
+      "detail": "got=ask expect=ask",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "pol-malformed",
+      "kind": "policy",
+      "passed": true,
+      "detail": "got=deny expect=deny",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "pol-edit-protected",
+      "kind": "policy",
+      "passed": true,
+      "detail": "got=ask expect=ask",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "pol-edit-normal",
+      "kind": "policy",
+      "passed": true,
+      "detail": "got=allow expect=allow",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "pol-bash-claude",
+      "kind": "policy",
+      "passed": true,
+      "detail": "got=ask expect=ask",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "route-typo",
+      "kind": "route",
+      "passed": true,
+      "detail": "fast/none",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "route-logic-small",
+      "kind": "route",
+      "passed": true,
+      "detail": "normal/light-plan",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "route-medium",
+      "kind": "route",
+      "passed": true,
+      "detail": "normal/full-spec",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "route-interface",
+      "kind": "route",
+      "passed": true,
+      "detail": "normal/full-spec",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "route-doubt",
+      "kind": "route",
+      "passed": true,
+      "detail": "normal/light-plan",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "spec-ok",
+      "kind": "spec_lint",
+      "passed": true,
+      "detail": "ok=True",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "spec-no-verify",
+      "kind": "spec_lint",
+      "passed": true,
+      "detail": "ok=False",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "spec-no-expected",
+      "kind": "spec_lint",
+      "passed": true,
+      "detail": "ok=False",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "spec-vague",
+      "kind": "spec_lint",
+      "passed": true,
+      "detail": "ok=False",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "spec-exists-only",
+      "kind": "spec_lint",
+      "passed": true,
+      "detail": "ok=False",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "spec-judge-only",
+      "kind": "spec_lint",
+      "passed": true,
+      "detail": "ok=False",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "spec-empty",
+      "kind": "spec_lint",
+      "passed": true,
+      "detail": "ok=False",
+      "cost_usd": 0.0
+    }
+  ],
+  "cost_per_resolved": 0.000292,
+  "total_cost": 0.013725,
+  "n": 47
+}

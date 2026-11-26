@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Context Harness</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/store.js"></script>
+  <script src="/static/js/components/inspector.js"></script>
+  <script src="/static/js/components/memory.js"></script>
+  <script src="/static/js/components/timeline.js"></script>
+  <script src="/static/js/components/specs.js"></script>
+  <script src="/static/js/components/policy.js"></script>
+  <script src="/static/js/components/evals.js"></script>
+  <script src="/static/js/components/knowledge.js"></script>
+  <script defer src="/static/vendor/alpine.min.js"></script>
+</head>
+<body x-data>
+  <aside class="nav" aria-label="Vistas">
+    <h1>Context Harness</h1>
+    <p class="muted small" x-text="$store.ui.rootName"></p>
+    <nav>
+      <template x-for="v in $store.ui.views" :key="v.id">
+        <button type="button" class="nav-item" :class="{active: $store.ui.view === v.id}"
+                :aria-current="$store.ui.view === v.id ? 'page' : null"
+                @click="$store.ui.go(v.id)">
+          <span x-text="v.label"></span>
+          <span class="badge" x-show="v.id === 'policy' && $store.ui.pending > 0" x-text="$store.ui.pending"></span>
+        </button>
+      </template>
+    </nav>
+    <button type="button" class="theme" @click="$store.ui.toggleTheme()">Tema claro/oscuro</button>
+  </aside>
+
+  <main>
+    <p class="error" role="alert" x-show="$store.ui.error" x-text="$store.ui.error"></p>
+
+    <!-- Context Inspector -->
+    <section x-show="$store.ui.view === 'inspector'" x-data="inspector">
+      <h2>Context Inspector</h2>
+      <p class="muted">Qué entra al modelo, en qué orden y cuánto cuesta. Solo lectura.</p>
+      <form class="row" @submit.prevent="load()">
+        <label>Tarea <input x-model="task" type="text"></label>
+        <label>Rutas (coma) <input x-model="paths" type="text" placeholder="backend/src/harness/config.py"></label>
+        <label>Corrida
+          <select x-model="runId" @change="loadRun()">
+            <option value="">— ensamblado en vivo —</option>
+            <template x-for="r in runs" :key="r"><option :value="r" x-text="r"></option></template>
+          </select>
+        </label>
+        <button type="submit">Ensamblar</button>
+      </form>
+
+      <div class="cards" x-show="data">
+        <div class="card"><span class="k">Total</span><b x-text="fmt(data?.total_tokens)"></b><span class="muted small">tokens</span></div>
+        <div class="card"><span class="k">Siempre inyectado</span><b x-text="fmt(data?.always_on_tokens)"></b>
+          <span class="muted small" x-text="audit ? 'límite ' + fmt(audit.limit_tokens) : ''"></span></div>
+        <div class="card"><span class="k">Presupuesto</span><b x-text="fmt(data?.budget_tokens)"></b><span class="muted small">50 % ventana efectiva</span></div>
+        <div class="card" :class="{bad: audit && !audit.ok}"><span class="k">Auditoría</span>
+          <b x-text="audit ? (audit.ok ? 'OK' : 'EXCEDIDO') : '…'"></b></div>
+      </div>
+
+      <div class="meter" x-show="data" role="img" :aria-label="'Uso del presupuesto ' + pct() + '%'">
+        <div class="meter-fill" :style="`width:${Math.min(pct(),100)}%`" :class="{bad: pct() > 100}"></div>
+      </div>
+
+      <table x-show="data">
+        <thead><tr><th>#</th><th>Segmento</th><th>Bloque</th><th class="num">Tokens</th><th></th><th>Razón</th></tr></thead>
+        <tbody>
+          <template x-for="(s, i) in data?.segments" :key="s.id">
+            <tr :class="{dim: !s.included}">
+              <td x-text="i + 1"></td>
+              <td><code x-text="s.id"></code><div class="muted small" x-text="s.origin"></div></td>
+              <td><span class="tag" :class="s.cacheable ? 'cache' : ''" x-text="s.cacheable ? 'estático · caché' : 'bloque ' + s.block"></span></td>
+              <td class="num" x-text="fmt(s.tokens)"></td>
+              <td class="bar"><i :style="`width:${barWidth(s)}%`"></i></td>
+              <td class="small" x-text="(s.included ? '' : 'OMITIDO · ') + s.reason"></td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Memory -->
+    <section x-show="$store.ui.view === 'memory'" x-data="memoryView">
+      <h2>Memoria</h2>
+      <p class="muted">Cuatro capas. El agente en vivo solo ve la 4 y la 3 bajo demanda; la 1 nunca.</p>
+      <div class="cards" x-show="mem">
+        <div class="card"><span class="k">4 · Inyectado</span><b x-text="mem?.layers['4_injected'].index_lines + ' líneas'"></b>
+          <span class="muted small" x-text="'tope ' + mem?.layers['4_injected'].limit"></span></div>
+        <div class="card"><span class="k">3 · Wiki</span><b x-text="mem?.layers['3_wiki'].length + ' notas'"></b>
+          <span class="muted small" x-text="'tope ' + mem?.max_wiki_notes"></span></div>
+        <div class="card"><span class="k">2 · Working</span><b x-text="mem?.layers['2_working'].length + ' archivos'"></b></div>
+        <div class="card"><span class="k">1 · Transcripts</span><b x-text="mem?.layers['1_transcripts']"></b><span class="muted small">no se cargan en vivo</span></div>
+      </div>
+      <h3>Índice (capa 4)</h3>
+      <pre x-text="mem?.index"></pre>
+      <h3>Propuestas de dreaming</h3>
+      <p class="muted small" x-show="!proposals.length">Sin propuestas. Corre <code>make dream</code>.</p>
+      <template x-for="p in proposals" :key="p.id">
+        <details class="panel">
+          <summary><code x-text="p.id"></code>
+            <span class="tag" :class="p.approved ? 'cache' : ''" x-text="p.approved ? 'aprobada' : 'pendiente'"></span></summary>
+          <pre x-text="p.changes"></pre>
+          <button type="button" :disabled="p.approved" @click="approve(p.id)">Aprobar (humano)</button>
+          <p class="muted small">Aplicar: <code x-text="'harness dream --apply ' + p.id"></code> (exige evals sin regresión).</p>
+        </details>
+      </template>
+    </section>
+
+    <!-- Run Timeline -->
+    <section x-show="$store.ui.view === 'timeline'" x-data="timeline">
+      <h2>Run Timeline</h2>
+      <p class="muted">Traza por turno: herramientas, gates, tokens, caché y coste.</p>
+      <label>Corrida
+        <select x-model="runId" @change="load()">
+          <option value="">—</option>
+          <template x-for="r in runs" :key="r"><option :value="r" x-text="r"></option></template>
+        </select>
+      </label>
+      <div class="cards" x-show="summary">
+        <div class="card"><span class="k">Turnos</span><b x-text="summary?.turns"></b></div>
+        <div class="card"><span class="k">Tokens in/out</span><b x-text="fmt(summary?.tokens_in) + ' / ' + fmt(summary?.tokens_out)"></b></div>
+        <div class="card"><span class="k">Desde caché</span><b x-text="fmt(summary?.tokens_cached)"></b></div>
+        <div class="card"><span class="k">Coste</span><b x-text="'$' + summary?.cost_usd"></b></div>
+        <div class="card" :class="{bad: summary?.gate_blocks > 0}"><span class="k">Gates bloqueados</span><b x-text="summary?.gate_blocks"></b></div>
+      </div>
+      <p class="warn" x-show="summary?.restart_signals.length">
+        Señales de reinicio: <span x-text="summary?.restart_signals.join(' · ')"></span>
+      </p>
+      <ol class="timeline">
+        <template x-for="e in events" :key="e.seq">
+          <li :class="e.type">
+            <code x-text="e.type"></code>
+            <span x-text="describe(e)"></span>
+          </li>
+        </template>
+      </ol>
+    </section>
+
+    <!-- Specs & Work -->
+    <section x-show="$store.ui.view === 'specs'" x-data="specsView">
+      <h2>Specs &amp; Work</h2>
+      <h3>Estado de la tarea (<code>progress.md</code>)</h3>
+      <p class="muted small" x-show="!work">No hay tarea en curso.</p>
+      <div x-show="work">
+        <p><span class="tag" x-text="'fase: ' + work?.meta.phase"></span>
+           <span class="tag" x-text="'tamaño: ' + work?.meta.size"></span>
+           <span class="tag" x-text="'sesión ' + work?.meta.session"></span></p>
+        <p class="error" x-show="work?.errors.length" x-text="work?.errors.join(' · ')"></p>
+        <template x-for="(body, name) in work?.sections" :key="name">
+          <div class="panel"><h4 x-text="name"></h4><pre x-text="body || '—'"></pre></div>
+        </template>
+      </div>
+      <h3>Specs activas</h3>
+      <p class="muted small" x-show="!specs.length">Sin specs activas en <code>.harness/specs/active/</code>.</p>
+      <template x-for="s in specs" :key="s.name">
+        <div class="panel">
+          <h4 x-text="s.name"></h4>
+          <p class="ok" x-show="!s.lint.length">Lint OK: todos los criterios son verificables.</p>
+          <ul class="warn" x-show="s.lint.length">
+            <template x-for="i in s.lint" :key="i.line + i.message"><li><code x-text="'L' + i.line"></code> <span x-text="i.message"></span></li></template>
+          </ul>
+          <details><summary>Ver spec</summary><pre x-text="s.text"></pre></details>
+        </div>
+      </template>
+    </section>
+
+    <!-- Gates & Policy -->
+    <section x-show="$store.ui.view === 'policy'" x-data="policyView">
+      <h2>Gates &amp; Policy</h2>
+      <p class="muted">Lo que el modelo no puede saltarse. Resolución: deny &gt; ask &gt; allow. Fail-closed.</p>
+      <h3>Cola HITL</h3>
+      <p class="muted small" x-show="!queue.length">Sin solicitudes.</p>
+      <template x-for="r in queue" :key="r.id">
+        <div class="panel row">
+          <div><code x-text="r.subject"></code><div class="muted small" x-text="r.reason"></div></div>
+          <span class="tag" x-text="r.status"></span>
+          <template x-if="r.status === 'pending'">
+            <span><button type="button" @click="resolve(r.id, true)">Aprobar</button>
+                  <button type="button" class="ghost" @click="resolve(r.id, false)">Denegar</button></span>
+          </template>
+        </div>
+      </template>
+      <h3>Reglas de shell</h3>
+      <table>
+        <thead><tr><th>Regla</th><th>Decisión</th><th>Motivo</th></tr></thead>
+        <tbody><template x-for="r in policy?.rules" :key="r.name">
+          <tr><td><code x-text="r.name"></code></td>
+            <td><span class="tag" :class="r.decision" x-text="r.decision"></span></td><td x-text="r.reason"></td></tr>
+        </template></tbody>
+      </table>
+      <h3>Ediciones protegidas</h3>
+      <ul><template x-for="g in policy?.protected" :key="g"><li><code x-text="g"></code></li></template></ul>
+      <h3>Acciones irreversibles (HITL)</h3>
+      <ul><template x-for="a in policy?.irreversible" :key="a"><li x-text="a"></li></template></ul>
+    </section>
+
+    <!-- Evals -->
+    <section x-show="$store.ui.view === 'evals'" x-data="evalsView">
+      <h2>Evals (EDD)</h2>
+      <p class="muted">Ningún cambio de contexto pasa si baja la suite. Todo con proveedor determinista.</p>
+      <p class="muted small" x-show="!latest">Sin reporte. Corre <code>make evals</code>.</p>
+      <div class="cards" x-show="latest">
+        <div class="card"><span class="k">pass@1</span><b x-text="latest?.pass_at_1"></b>
+          <span class="muted small" x-text="delta('pass_at_1')"></span></div>
+        <div class="card"><span class="k" x-text="'pass^' + latest?.k"></span><b x-text="latest?.pass_k"></b></div>
+        <div class="card"><span class="k">Coste / tarea resuelta</span><b x-text="'$' + latest?.cost_per_resolved"></b>
+          <span class="muted small" x-text="delta('cost_per_resolved')"></span></div>
+        <div class="card"><span class="k">Casos</span><b x-text="latest?.n"></b>
+          <span class="muted small" x-text="failing().length + ' fallan'"></span></div>
+      </div>
+      <table x-show="latest">
+        <thead><tr><th>Caso</th><th>Tipo</th><th>Estado</th><th>Detalle</th></tr></thead>
+        <tbody><template x-for="c in latest?.cases" :key="c.id">
+          <tr :class="{dim: c.passed}"><td><code x-text="c.id"></code></td><td x-text="c.kind"></td>
+            <td><span class="tag" :class="c.passed ? 'allow' : 'deny'" x-text="c.passed ? 'PASS' : 'FAIL'"></span>
+              <span class="tag ask" x-show="changed(c)">cambió vs baseline</span></td>
+            <td class="small" x-text="c.detail"></td></tr>
+        </template></tbody>
+      </table>
+    </section>
+
+    <!-- Knowledge -->
+    <section x-show="$store.ui.view === 'knowledge'" x-data="knowledgeView">
+      <h2>Knowledge</h2>
+      <p class="muted">Búsqueda BM25 en memoria sobre <code>docs/knowledge</code>. Determinista, sin embeddings.</p>
+      <form class="row" @submit.prevent="search()">
+        <input type="search" x-model="q" placeholder="consulta" aria-label="Consulta" autofocus>
+        <button type="submit">Buscar</button>
+      </form>
+      <p class="muted small" x-show="searched && !hits.length">Sin resultados.</p>
+      <template x-for="h in hits" :key="h.path + h.line">
+        <div class="panel"><code x-text="h.path + ':' + h.line"></code>
+          <span class="tag" x-text="'score ' + h.score"></span><div x-text="h.snippet"></div></div>
+      </template>
+    </section>
+  </main>
+</body>
+</html>

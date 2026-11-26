@@ -1,6 +1,6 @@
 # Harness implementado — why-harness y el backend CONEP
 
-Qué se construyó, cómo corre, y en qué se apartó la adopción del backend respecto de la plantilla. Hechos tomados de `why-harness/` y `data-extraction-conep-back-end/`. El mapa conceptual general (SDD, combo, memoria de Anthropic) está en [README.md](README.md).
+Qué se construyó, cómo corre, y en qué se apartó la adopción del backend respecto de la plantilla. Hechos tomados de `why-harness/` y `data-extraction-conep-back-end/`. El mapa conceptual general (SDD, combo, memoria de Anthropic) está en [knowledge-base.md](knowledge-base.md).
 
 ## Qué es cada carpeta
 
